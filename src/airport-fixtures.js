@@ -41,7 +41,7 @@ export function makeAirportFixtures(building) {
     fixtures.push(f);
   }
   // Three passenger coaches parked along the north frontage, clear of the entrance at the west end.
-  for (const xOffset of [11.5, 14.5, 17.5]) {
+  for (const xOffset of [14.5]) {
     const coach = fixture(building.x + xOffset, building.y - 2.8, '#8fcfc8');
     // Rotate the coach's front (its local +X end) toward the north, away from the building.
     const addCoach = (...points) => coach.add(...points.map(([x, y, z]) => [-y * .595, -x * .493, z * .527]));
@@ -73,6 +73,46 @@ export function makeAirportFixtures(building) {
     addCoach([2.05, -.73, 1.73], [2.7, -.48, 1.73]);
     fixtures.push(coach);
   }
+  // Replace two coach bays with a taxi and a parked motorbike, both facing away from E.
+  const taxi = fixture(building.x + 11.5, building.y - 2.8, '#ffd166');
+  const addTaxi = (...points) => taxi.add(...points.map(([x, y, z]) => [x * .25, y * .25, z * .25]));
+  addTaxi([-.62, -.95, .32], [.62, -.95, .32], [.62, .8, .32], [-.62, .8, .32], [-.62, -.95, .32]);
+  addTaxi([-.62, -.95, .32], [-.62, -.95, .76], [-.55, -.45, .82], [.55, -.45, .82], [.62, -.2, .76], [.62, .8, .32]);
+  addTaxi([-.62, -.2, .76], [.62, -.2, .76], [.55, .78, .72], [-.55, .78, .72], [-.62, -.2, .76]);
+  // Windscreen, rear glass and roof sign.
+  addTaxi([-.48, -.48, .84], [.48, -.48, .84], [.44, -.19, 1.18], [-.44, -.19, 1.18], [-.48, -.48, .84]);
+  addTaxi([-.44, .48, 1.14], [.44, .48, 1.14], [.5, .72, .76], [-.5, .72, .76], [-.44, .48, 1.14]);
+  addTaxi([-.2, .02, 1.2], [.2, .02, 1.2], [.2, .02, 1.32], [-.2, .02, 1.32], [-.2, .02, 1.2]);
+  for (const x of [-.65, .65]) {
+    for (const y of [-.62, .55]) {
+      const wheel = Array.from({ length: 9 }, (_, i) => {
+        const angle = i * Math.PI * 2 / 8;
+        return [x, y + Math.cos(angle) * .22, .3 + Math.sin(angle) * .22];
+      });
+      addTaxi(...wheel);
+    }
+  }
+  addTaxi([-.42, -.96, .57], [-.16, -.98, .57]);
+  addTaxi([.16, -.98, .57], [.42, -.96, .57]);
+  fixtures.push(taxi);
+
+  const motorcycle = fixture(building.x + 17.5, building.y - 2.8, '#d9e0e3');
+  const addMotorcycle = (...points) => motorcycle.add(...points.map(([x, y, z]) => [x * .25, y * .25, z * .25]));
+  for (const y of [-.72, .72]) {
+    const wheel = Array.from({ length: 9 }, (_, i) => {
+      const angle = i * Math.PI * 2 / 8;
+      return [0, y + Math.cos(angle) * .31, .34 + Math.sin(angle) * .31];
+    });
+    addMotorcycle(...wheel);
+  }
+  addMotorcycle([0, -.72, .34], [0, -.28, .68], [0, .12, .55], [0, .72, .34]);
+  addMotorcycle([0, -.28, .68], [0, -.05, .96], [0, .38, .9], [0, .55, .68]);
+  addMotorcycle([0, .05, .92], [0, .58, .92]);
+  addMotorcycle([-.35, -.63, .98], [.35, -.63, .98], [.35, -.48, .98], [-.35, -.48, .98], [-.35, -.63, .98]);
+  addMotorcycle([-.38, -.7, 1.02], [.38, -.7, 1.02]);
+  addMotorcycle([-.24, -.75, 1.12], [.24, -.75, 1.12], [.24, -.75, 1.26], [-.24, -.75, 1.26], [-.24, -.75, 1.12]);
+  addMotorcycle([-.16, .42, .7], [.16, .42, .7]);
+  fixtures.push(motorcycle);
   return fixtures;
 }
 
