@@ -74,27 +74,31 @@ export function makeAirportFixtures(building) {
     fixtures.push(coach);
   }
   // Replace two coach bays with a taxi and a parked motorbike, both facing away from E.
-  const taxi = fixture(building.x + 11.5, building.y - 2.8, '#ffd166');
-  const addTaxi = (...points) => taxi.add(...points.map(([x, y, z]) => [x * .25, y * .25, z * .25]));
-  addTaxi([-.62, -.95, .32], [.62, -.95, .32], [.62, .8, .32], [-.62, .8, .32], [-.62, -.95, .32]);
-  addTaxi([-.62, -.95, .32], [-.62, -.95, .76], [-.55, -.45, .82], [.55, -.45, .82], [.62, -.2, .76], [.62, .8, .32]);
-  addTaxi([-.62, -.2, .76], [.62, -.2, .76], [.55, .78, .72], [-.55, .78, .72], [-.62, -.2, .76]);
-  // Windscreen, rear glass and roof sign.
-  addTaxi([-.48, -.48, .84], [.48, -.48, .84], [.44, -.19, 1.18], [-.44, -.19, 1.18], [-.48, -.48, .84]);
-  addTaxi([-.44, .48, 1.14], [.44, .48, 1.14], [.5, .72, .76], [-.5, .72, .76], [-.44, .48, 1.14]);
-  addTaxi([-.2, .02, 1.2], [.2, .02, 1.2], [.2, .02, 1.32], [-.2, .02, 1.32], [-.2, .02, 1.2]);
-  for (const x of [-.65, .65]) {
-    for (const y of [-.62, .55]) {
-      const wheel = Array.from({ length: 9 }, (_, i) => {
-        const angle = i * Math.PI * 2 / 8;
-        return [x, y + Math.cos(angle) * .22, .3 + Math.sin(angle) * .22];
-      });
-      addTaxi(...wheel);
+  const makeTaxi = xOffset => {
+    const taxi = fixture(building.x + xOffset, building.y - 2.8, '#ffd166');
+    const addTaxi = (...points) => taxi.add(...points.map(([x, y, z]) => [x * .3, y * .3, z * .3]));
+    addTaxi([-.62, -.95, .32], [.62, -.95, .32], [.62, .8, .32], [-.62, .8, .32], [-.62, -.95, .32]);
+    addTaxi([-.62, -.95, .32], [-.62, -.95, .76], [-.55, -.45, .82], [.55, -.45, .82], [.62, -.2, .76], [.62, .8, .32]);
+    addTaxi([-.62, -.2, .76], [.62, -.2, .76], [.55, .78, .72], [-.55, .78, .72], [-.62, -.2, .76]);
+    // Windscreen, rear glass and roof sign.
+    addTaxi([-.48, -.48, .84], [.48, -.48, .84], [.44, -.19, 1.18], [-.44, -.19, 1.18], [-.48, -.48, .84]);
+    addTaxi([-.44, .48, 1.14], [.44, .48, 1.14], [.5, .72, .76], [-.5, .72, .76], [-.44, .48, 1.14]);
+    addTaxi([-.2, .02, 1.2], [.2, .02, 1.2], [.2, .02, 1.32], [-.2, .02, 1.32], [-.2, .02, 1.2]);
+    for (const x of [-.65, .65]) {
+      for (const y of [-.62, .55]) {
+        const wheel = Array.from({ length: 9 }, (_, i) => {
+          const angle = i * Math.PI * 2 / 8;
+          return [x, y + Math.cos(angle) * .22, .3 + Math.sin(angle) * .22];
+        });
+        addTaxi(...wheel);
+      }
     }
-  }
-  addTaxi([-.42, -.96, .57], [-.16, -.98, .57]);
-  addTaxi([.16, -.98, .57], [.42, -.96, .57]);
-  fixtures.push(taxi);
+    addTaxi([-.42, -.96, .57], [-.16, -.98, .57]);
+    addTaxi([.16, -.98, .57], [.42, -.96, .57]);
+    fixtures.push(taxi);
+  };
+  makeTaxi(9.2);
+  makeTaxi(11.5);
 
   const motorcycle = fixture(building.x + 17.5, building.y - 2.8, '#d9e0e3');
   const addMotorcycle = (...points) => motorcycle.add(...points.map(([x, y, z]) => [x * .25, y * .25, z * .25]));
@@ -113,6 +117,73 @@ export function makeAirportFixtures(building) {
   addMotorcycle([-.24, -.75, 1.12], [.24, -.75, 1.12], [.24, -.75, 1.26], [-.24, -.75, 1.26], [-.24, -.75, 1.12]);
   addMotorcycle([-.16, .42, .7], [.16, .42, .7]);
   fixtures.push(motorcycle);
+  return fixtures;
+}
+
+export function makeUnicornGarden(x, y) {
+  const fixtures = [];
+
+  // Low plinth and a side-on unicorn statue, with its horn raised above the roses.
+  const statue = fixture(x, y, '#e7d9b7');
+  statue.add([-.8, -.48, .12], [.8, -.48, .12], [.8, .48, .12], [-.8, .48, .12], [-.8, -.48, .12]);
+  statue.add([-.8, -.48, .12], [-.8, -.48, .4], [.8, -.48, .4], [.8, .48, .4], [-.8, .48, .4], [-.8, -.48, .4]);
+  // Rounded body rings and four legs.
+  const bodyRings = [
+    { x: -.72, w: .08, z: 1.25 }, { x: -.48, w: .34, z: 1.43 },
+    { x: .05, w: .43, z: 1.48 }, { x: .52, w: .34, z: 1.42 }, { x: .72, w: .08, z: 1.27 }
+  ];
+  for (const ring of bodyRings) {
+    statue.add([ring.x, -ring.w, ring.z], [ring.x, ring.w, ring.z]);
+    statue.add([ring.x, -ring.w, ring.z], [ring.x, 0, ring.z + .28]);
+    statue.add([ring.x, ring.w, ring.z], [ring.x, 0, ring.z + .28]);
+  }
+  for (let i = 0; i < bodyRings.length - 1; i++) {
+    const a = bodyRings[i], b = bodyRings[i + 1];
+    for (const side of [-1, 1]) statue.add([a.x, side * a.w, a.z], [b.x, side * b.w, b.z]);
+    statue.add([a.x, 0, a.z + .28], [b.x, 0, b.z + .28]);
+  }
+  for (const legX of [-.52, .48]) {
+    for (const legY of [-.25, .25]) {
+      statue.add([legX, legY, 1.25], [legX - .08, legY, .55], [legX + .04, legY, .5]);
+    }
+  }
+  // Neck, head, pointed ears, horn, mane and flowing tail.
+  statue.add([.48, 0, 1.55], [.76, 0, 1.9], [1.02, 0, 2.12]);
+  statue.add([.76, -.22, 1.9], [1.22, -.2, 2.02], [1.35, -.13, 1.88], [1.04, -.18, 1.78], [.76, -.22, 1.9]);
+  statue.add([.76, .22, 1.9], [1.22, .2, 2.02], [1.35, .13, 1.88], [1.04, .18, 1.78], [.76, .22, 1.9]);
+  statue.add([1.02, -.1, 2.06], [1.17, -.1, 2.58], [1.26, -.1, 2.04]);
+  statue.add([.84, -.17, 2.02], [.7, -.17, 2.28], [.58, -.17, 2.32], [.62, -.17, 2.12]);
+  statue.add([.78, .17, 2.02], [.64, .17, 2.27], [.53, .17, 2.3], [.57, .17, 2.1]);
+  statue.add([-.68, 0, 1.36], [-.98, 0, 1.08], [-1.22, 0, 1.2], [-1.36, 0, 1.46]);
+  fixtures.push(statue);
+
+  const roseLocations = [];
+  const garden = fixture(x, y, '#8dbb80');
+  const flowerHeads = fixture(x, y, '#e87594');
+  const bed = fixture(x, y, '#bd9a72');
+  const radius = 2.25;
+  const roseScale = .8;
+  // The semicircle opens toward the path and wraps around the statue's far side.
+  for (let i = 0; i <= 8; i++) {
+    const angle = i * Math.PI / 8;
+    const rx = Math.cos(angle) * radius;
+    const ry = Math.sin(angle) * radius;
+    roseLocations.push([rx, ry]);
+    garden.add([rx, ry, .06 * roseScale], [rx, ry, .56 * roseScale]);
+    garden.add([rx, ry, .28 * roseScale], [rx - .22 * roseScale, ry + .04 * roseScale, .4 * roseScale], [rx - .3 * roseScale, ry + .04 * roseScale, .34 * roseScale]);
+    garden.add([rx, ry, .34 * roseScale], [rx + .2 * roseScale, ry + .02 * roseScale, .47 * roseScale], [rx + .3 * roseScale, ry + .02 * roseScale, .4 * roseScale]);
+    const petals = Array.from({ length: 9 }, (_, petal) => {
+      const a = petal * Math.PI * 2 / 8;
+      return [rx + Math.cos(a) * .17 * roseScale, ry + Math.sin(a) * .17 * roseScale, (.63 + (petal % 2) * .035) * roseScale];
+    });
+    flowerHeads.add(...petals);
+  }
+  for (let i = 0; i < roseLocations.length - 1; i++) {
+    const [ax, ay] = roseLocations[i], [bx, by] = roseLocations[i + 1];
+    const scale = 2.55 / radius;
+    bed.add([ax * scale, ay * scale, .035], [bx * scale, by * scale, .035]);
+  }
+  fixtures.push(bed, garden, flowerHeads);
   return fixtures;
 }
 
