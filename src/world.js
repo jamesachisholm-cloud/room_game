@@ -5,7 +5,7 @@ import { SIZE } from './world-constants.js?v=20261117';
 import { randomizeObjectPlacements } from './object-placement.js?v=20261101';
 import { buildWorldMap } from './world-map.js?v=20261114';
 import { makeRocket } from './rocket.js?v=20261092';
-import { makeAirportFixtures, makeRocketAirport, makeUnicornGarden } from './airport-fixtures.js?v=2026112809';
+import { makeAirportFixtures, makeRocketAirport, makeUnicornGarden } from './airport-fixtures.js?v=2026112811';
 
 export { CELL_FT, SIZE } from './world-constants.js?v=20261117';
 export { parsePlan } from './map-plan.js?v=20261108';
@@ -57,7 +57,9 @@ export async function createWorld() {
   const fixtures = makeAirportFixtures(placed.E);
   const dcPath = paths.find(path => path.axis === 'x'
     && Math.min(path.from, path.to) === placed.D.x + placed.D.w
-    && Math.max(path.from, path.to) === placed.C.x);
+    && Math.max(path.from, path.to) === placed.C.x
+    && path.fixed >= placed.D.y
+    && path.fixed < placed.D.y + placed.D.h);
   if (dcPath) fixtures.push(...makeUnicornGarden((dcPath.from + dcPath.to) / 2, dcPath.fixed + 2.25));
   randomizeObjectPlacements(buildings, (x, y) => x < 0 || y < 0 || x >= width || y >= height || map[y][x] === 1);
 

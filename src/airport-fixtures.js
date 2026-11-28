@@ -405,5 +405,102 @@ export function makeRocketAirport(rocket) {
     }
   }
   fixtures.push(cart);
+
+  // A blocky blue-and-red LEGO-inspired space cruiser, parked just east of the main strip.
+  const cruiserX = rocket.x + 23;
+  const cruiserY = rocket.y - 10;
+  const cruiser = fixture(cruiserX, cruiserY, '#59a8ff');
+  const hull = [
+    [0, -3.35], [.62, -2.75], [1, -1.65], [1, 1.35], [.78, 2.25],
+    [-.78, 2.25], [-1, 1.35], [-1, -1.65], [-.62, -2.75], [0, -3.35]
+  ];
+  cruiser.add(...hull.map(([x, y]) => [x, y, .42]));
+  cruiser.add(...hull.map(([x, y]) => [x, y, 1.48]));
+  for (let i = 0; i < hull.length - 1; i++) {
+    const [x, y] = hull[i];
+    cruiser.add([x, y, .42], [x, y, 1.48]);
+  }
+  // Broad angular wings and two block-built engine pods.
+  cruiser.add([-.82, -.45, .72], [-3.6, .05, .72], [-3.25, 1.55, .72], [-.82, 1.05, .72], [-.82, -.45, .72]);
+  cruiser.add([.82, -.45, .72], [3.6, .05, .72], [3.25, 1.55, .72], [.82, 1.05, .72], [.82, -.45, .72]);
+  for (const side of [-1, 1]) {
+    const x = side * 2.35;
+    cruiser.add([x - .52, .35, .45], [x + .52, .35, .45], [x + .52, 2.35, .45], [x - .52, 2.35, .45], [x - .52, .35, .45]);
+    cruiser.add([x - .52, .35, 1.05], [x + .52, .35, 1.05], [x + .52, 2.35, 1.05], [x - .52, 2.35, 1.05], [x - .52, .35, 1.05]);
+    cruiser.add([x - .52, .35, .45], [x - .52, .35, 1.05]);
+    cruiser.add([x + .52, .35, .45], [x + .52, .35, 1.05]);
+    cruiser.add([x - .52, 2.35, .45], [x - .52, 2.35, 1.05]);
+    cruiser.add([x + .52, 2.35, .45], [x + .52, 2.35, 1.05]);
+  }
+  // Raised stepped cockpit, a dorsal fin, and squared tail fins.
+  cruiser.add([-.58, -1.85, 1.49], [.58, -1.85, 1.49], [.48, -.35, 1.49], [-.48, -.35, 1.49], [-.58, -1.85, 1.49]);
+  cruiser.add([-.58, -1.85, 1.49], [-.42, -1.55, 2.02], [.42, -1.55, 2.02], [.58, -1.85, 1.49]);
+  cruiser.add([-.42, -1.55, 2.02], [-.34, -.5, 2.02], [.34, -.5, 2.02], [.42, -1.55, 2.02]);
+  cruiser.add([-.42, -.5, 2.02], [-.48, -.35, 1.49]);
+  cruiser.add([.42, -.5, 2.02], [.48, -.35, 1.49]);
+  cruiser.add([-.48, .95, 1.48], [-.42, 1.6, 2.15], [.42, 1.6, 2.15], [.48, .95, 1.48]);
+  cruiser.add([-.42, 1.6, 2.15], [.42, 1.6, 2.15]);
+  for (const side of [-1, 1]) {
+    cruiser.add([side * .78, 1.35, 1.48], [side * 1.38, 2.12, 1.48], [side * 1.38, 2.12, 1.95], [side * .78, 1.35, 1.48]);
+  }
+  // LEGO-style raised studs along the top of the hull.
+  for (const y of [-.05, .62, 1.28]) {
+    for (const x of [-.52, 0, .52]) {
+      cruiser.add([x - .13, y - .13, 1.5], [x + .13, y - .13, 1.5], [x + .13, y + .13, 1.5], [x - .13, y + .13, 1.5], [x - .13, y - .13, 1.5]);
+      cruiser.add([x - .13, y - .13, 1.68], [x + .13, y - .13, 1.68], [x + .13, y + .13, 1.68], [x - .13, y + .13, 1.68], [x - .13, y - .13, 1.68]);
+      for (const dx of [-.13, .13]) for (const dy of [-.13, .13]) cruiser.add([x + dx, y + dy, 1.5], [x + dx, y + dy, 1.68]);
+    }
+  }
+  fixtures.push(cruiser);
+
+  const cruiserAccents = fixture(cruiserX, cruiserY, '#ff6b62');
+  cruiserAccents.add([-.94, .82, 1.49], [-.55, .82, 1.49], [-.55, 1.22, 1.49], [-.94, 1.22, 1.49], [-.94, .82, 1.49]);
+  cruiserAccents.add([.55, .82, 1.49], [.94, .82, 1.49], [.94, 1.22, 1.49], [.55, 1.22, 1.49], [.55, .82, 1.49]);
+  for (const side of [-1, 1]) {
+    cruiserAccents.add([side * 2.35 - .3, 2.36, .66], [side * 2.35 + .3, 2.36, .66], [side * 2.35 + .3, 2.36, .9], [side * 2.35 - .3, 2.36, .9], [side * 2.35 - .3, 2.36, .66]);
+  }
+  fixtures.push(cruiserAccents);
+  const cruiserCockpit = fixture(cruiserX, cruiserY, '#9cecff');
+  cruiserCockpit.add([-.42, -1.56, 2.03], [.42, -1.56, 2.03], [.34, -.52, 2.03], [-.34, -.52, 2.03], [-.42, -1.56, 2.03]);
+  fixtures.push(cruiserCockpit);
+  const cruiserStuds = fixture(cruiserX, cruiserY, '#ffd85b');
+  for (const y of [-.05, .62, 1.28]) {
+    for (const x of [-.52, 0, .52]) {
+      const stud = Array.from({ length: 9 }, (_, i) => {
+        const angle = i * Math.PI * 2 / 8;
+        return [x + Math.cos(angle) * .105, y + Math.sin(angle) * .105, 1.69];
+      });
+      cruiserStuds.add(...stud);
+    }
+  }
+  fixtures.push(cruiserStuds);
+
+  // A small LEGO-style spaceman in a helmet and life-support pack beside the ship.
+  const spacemanX = rocket.x + 27.5;
+  const spacemanY = rocket.y - 9;
+  const spaceman = fixture(spacemanX, spacemanY, '#f1e8cf');
+  spaceman.add([-.18, 0, .08], [-.18, 0, .58], [-.38, 0, .08], [-.18, 0, .08]);
+  spaceman.add([.18, 0, .08], [.18, 0, .58], [.38, 0, .08], [.18, 0, .08]);
+  spaceman.add([-.3, 0, .55], [-.3, 0, 1.02], [.3, 0, 1.02], [.3, 0, .55], [-.3, 0, .55]);
+  spaceman.add([-.29, 0, .94], [-.55, 0, .72], [-.56, 0, .48]);
+  spaceman.add([.29, 0, .94], [.55, 0, .72], [.56, 0, .48]);
+  const helmet = Array.from({ length: 13 }, (_, i) => {
+    const angle = i * Math.PI * 2 / 12;
+    return [Math.cos(angle) * .31, 0, 1.28 + Math.sin(angle) * .31];
+  });
+  spaceman.add(...helmet);
+  spaceman.add([-.28, 0, 1.18], [-.22, 0, 1.48], [0, 0, 1.6], [.22, 0, 1.48], [.28, 0, 1.18]);
+  spaceman.add([-.34, 0, 1.17], [.34, 0, 1.17]);
+  fixtures.push(spaceman);
+  const spacemanColors = fixture(spacemanX, spacemanY, '#ffd85b');
+  spacemanColors.add([-.23, -.035, 1.22], [.23, -.035, 1.22], [.2, -.035, 1.4], [-.2, -.035, 1.4], [-.23, -.035, 1.22]);
+  fixtures.push(spacemanColors);
+  const backpack = fixture(spacemanX, spacemanY, '#ff6b62');
+  backpack.add([-.39, .02, .63], [-.39, .02, .98], [-.3, .02, 1.02], [-.3, .02, .59], [-.39, .02, .63]);
+  backpack.add([.39, .02, .63], [.39, .02, .98], [.3, .02, 1.02], [.3, .02, .59], [.39, .02, .63]);
+  backpack.add([-.39, .02, .98], [-.3, .02, 1.02]);
+  backpack.add([.39, .02, .98], [.3, .02, 1.02]);
+  fixtures.push(backpack);
+
   return fixtures;
 }
