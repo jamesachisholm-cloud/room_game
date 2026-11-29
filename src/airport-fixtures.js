@@ -502,5 +502,116 @@ export function makeRocketAirport(rocket) {
   backpack.add([.39, .02, .98], [.3, .02, 1.02]);
   fixtures.push(backpack);
 
+  // Short side runway leading to the helicopter and the moon rocket beyond it.
+  const sideRunwayX = rocket.x + 10;
+  const sideRunwayY = rocket.y - 22;
+  const sideRunway = fixture(sideRunwayX, sideRunwayY, '#c4d9df');
+  sideRunway.add([-3, -10, z], [-3, 10, z]);
+  sideRunway.add([3, -10, z], [3, 10, z]);
+  for (const y of [-10, 10]) {
+    for (let x = -2.5; x <= 1.5; x += 1) sideRunway.add([x, y, z], [x + .5, y, z]);
+  }
+  for (const y of [-7, -3, 1, 5]) sideRunway.add([0, y, z], [0, y + 1.4, z]);
+  fixtures.push(sideRunway);
+
+  const heliX = rocket.x + 19;
+  const heliY = sideRunwayY;
+  const helicopter = fixture(heliX, heliY, '#73d6b2');
+  // Cabin, cockpit glazing outline, and a narrow tail boom.
+  helicopter.add([-.58, -1.5, .82], [.58, -1.5, .82], [.78, -.72, .72], [.72, .92, .72], [.45, 1.45, .82], [-.45, 1.45, .82], [-.72, .92, .72], [-.78, -.72, .72], [-.58, -1.5, .82]);
+  helicopter.add([-.58, -1.5, .82], [-.58, -1.5, 1.58], [.58, -1.5, 1.58], [.58, -1.5, .82]);
+  helicopter.add([-.58, -1.5, 1.58], [-.78, -.72, 1.88], [.78, -.72, 1.88], [.58, -1.5, 1.58]);
+  helicopter.add([-.78, -.72, 1.88], [-.72, .92, 1.58], [.72, .92, 1.58], [.78, -.72, 1.88]);
+  helicopter.add([-.72, .92, 1.58], [-.45, 1.45, 1.45], [.45, 1.45, 1.45], [.72, .92, 1.58]);
+  helicopter.add([-.58, -1.5, .82], [-.45, 1.45, .82]);
+  helicopter.add([.58, -1.5, .82], [.45, 1.45, .82]);
+  helicopter.add([0, 1.25, 1.12], [0, 4.15, 1.72], [.18, 4.15, 1.72], [.18, 1.25, 1.12]);
+  // Landing skids and their supports.
+  for (const side of [-1, 1]) {
+    helicopter.add([side * .9, -1.3, .18], [side * .9, 1.55, .18]);
+    helicopter.add([side * .6, -.72, .78], [side * .9, -.48, .18]);
+    helicopter.add([side * .6, .88, .76], [side * .9, .48, .18]);
+  }
+  fixtures.push(helicopter);
+  const helicopterRotor = fixture(heliX, heliY, '#ffd66f');
+  const rotorRing = Array.from({ length: 17 }, (_, i) => {
+    const angle = i * Math.PI * 2 / 16;
+    return [Math.cos(angle) * 3.15, Math.sin(angle) * 3.15, 2.36];
+  });
+  helicopterRotor.add(...rotorRing);
+  helicopterRotor.add([-3.05, -.22, 2.4], [3.05, .22, 2.4]);
+  helicopterRotor.add([-3.05, .22, 2.4], [3.05, -.22, 2.4]);
+  for (const side of [-1, 1]) helicopterRotor.add([side * .32, -.32, 2.32], [side * .32, .32, 2.32], [side * .32, .32, 2.56], [side * .32, -.32, 2.56], [side * .32, -.32, 2.32]);
+  // Small tail rotor in a vertical plane.
+  const tailRotor = Array.from({ length: 13 }, (_, i) => {
+    const angle = i * Math.PI * 2 / 12;
+    return [Math.cos(angle) * .62, 4.18, 1.72 + Math.sin(angle) * .62];
+  });
+  helicopterRotor.add(...tailRotor);
+  helicopterRotor.add([-.5, 4.18, 1.72], [.5, 4.18, 1.72]);
+  helicopterRotor.add([0, 4.18, 1.22], [0, 4.18, 2.22]);
+  fixtures.push(helicopterRotor);
+
+  // A white moon rocket on a launch pad, with fins, portholes and a service gantry.
+  const moonX = rocket.x + 32;
+  const moonY = sideRunwayY;
+  const moonRocket = fixture(moonX, moonY, '#e5edf2');
+  const rocketRings = [
+    { z: .55, r: .62 }, { z: .95, r: .95 }, { z: 6.9, r: .95 }, { z: 7.55, r: .78 }, { z: 7.95, r: .56 }
+  ];
+  for (const ring of rocketRings) {
+    const points = Array.from({ length: 9 }, (_, i) => {
+      const angle = i * Math.PI * 2 / 8;
+      return [Math.cos(angle) * ring.r, Math.sin(angle) * ring.r, ring.z];
+    });
+    moonRocket.add(...points);
+  }
+  for (let i = 0; i < rocketRings.length - 1; i++) {
+    const lower = rocketRings[i], upper = rocketRings[i + 1];
+    for (let j = 0; j < 8; j++) {
+      const angle = j * Math.PI / 4;
+      moonRocket.add(
+        [Math.cos(angle) * lower.r, Math.sin(angle) * lower.r, lower.z],
+        [Math.cos(angle) * upper.r, Math.sin(angle) * upper.r, upper.z]
+      );
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    moonRocket.add([Math.cos(angle) * .56, Math.sin(angle) * .56, 7.95], [0, 0, 10.1]);
+  }
+  // Broad fins at the base and a square launch pad.
+  for (const side of [-1, 1]) {
+    moonRocket.add([side * .75, -.48, 1.65], [side * 1.8, -.9, .2], [side * 1.8, .9, .2], [side * .75, .48, 1.65]);
+    moonRocket.add([-.48, side * .75, 1.65], [-.9, side * 1.8, .2], [.9, side * 1.8, .2], [.48, side * .75, 1.65]);
+  }
+  moonRocket.add([-2.4, -2.4, .12], [2.4, -2.4, .12], [2.4, 2.4, .12], [-2.4, 2.4, .12], [-2.4, -2.4, .12]);
+  // Service gantry with two decks and a boarding arm.
+  moonRocket.add([1.65, -.8, .15], [1.65, -.8, 8.2], [1.65, .8, 8.2], [1.65, .8, .15]);
+  moonRocket.add([1.65, -.8, .15], [1.65, -.8, 8.2]);
+  moonRocket.add([1.65, .8, .15], [1.65, .8, 8.2]);
+  for (const level of [2.4, 5.2, 7.7]) {
+    moonRocket.add([1.65, -.8, level], [1.65, .8, level]);
+    moonRocket.add([1.65, -.8, level], [.85, -.8, level]);
+    moonRocket.add([1.65, .8, level], [.85, .8, level]);
+  }
+  for (let level = .5; level < 7.8; level += .7) moonRocket.add([1.65, -.8, level], [1.65, .8, level]);
+  fixtures.push(moonRocket);
+  const rocketDetails = fixture(moonX, moonY, '#58b9eb');
+  for (const y of [-.44, .44]) {
+    const window = Array.from({ length: 9 }, (_, i) => {
+      const angle = i * Math.PI * 2 / 8;
+      return [Math.cos(angle) * .27, y, 3.1 + Math.sin(angle) * .27];
+    });
+    rocketDetails.add(...window);
+  }
+  rocketDetails.add([-.94, -.12, 6.1], [.94, -.12, 6.1]);
+  rocketDetails.add([-.94, .12, 6.1], [.94, .12, 6.1]);
+  fixtures.push(rocketDetails);
+  const ignition = fixture(moonX, moonY, '#ff9b48');
+  ignition.add([-.48, -.34, .58], [-.22, -.34, .12], [0, -.34, .5], [.22, -.34, .12], [.48, -.34, .58]);
+  ignition.add([-.2, .34, .58], [0, .34, .15], [.2, .34, .58]);
+  fixtures.push(ignition);
+
   return fixtures;
 }

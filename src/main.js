@@ -1,6 +1,6 @@
 window.__roomLinesModuleLoaded = true;
 
-import { createWorld } from './world.js?v=2026112811';
+import { createWorld } from './world.js?v=2026112812';
 import { createPlayer, attachPlayerControls } from './player.js?v=2026112701';
 import { createRenderer } from './renderer.js?v=2026112704';
 import { setupHud } from './hud.js?v=2026112605';
