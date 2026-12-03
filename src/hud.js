@@ -153,7 +153,7 @@ export function setupHud(canvas, controls) {
       if (room) {
         setText(help, actionPrompt);
       } else {
-        setText(help, player.actionMessageTimer > 0 ? actionPrompt : 'OUTSIDE · follow paths');
+        setText(help, player.actionMessageTimer > 0 ? actionPrompt : '');
       }
     }
   };
