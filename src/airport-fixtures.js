@@ -219,6 +219,18 @@ export function makeRocketAirport(rocket) {
   for (const y of [-13, -9, -5, 5, 9, 13]) crossRunway.add([0, y, z], [0, y + 1.5, z]);
   fixtures.push(crossRunway);
 
+  // A second side runway on the south side of the field for another vintage aircraft.
+  const southRunwayX = rocket.x + 10;
+  const southRunwayY = rocket.y + 22;
+  const southRunway = fixture(southRunwayX, southRunwayY, '#c4d9df');
+  southRunway.add([-4, -10, z], [-4, 10, z]);
+  southRunway.add([4, -10, z], [4, 10, z]);
+  for (const y of [-10, 10]) {
+    for (let x = -3.4; x <= 2.4; x += 1.2) southRunway.add([x, y, z], [x + .6, y, z]);
+  }
+  for (const y of [-7, -3, 1, 5]) southRunway.add([0, y, z], [0, y + 1.4, z]);
+  fixtures.push(southRunway);
+
   // Vintage biplane parked beside the cross runway, with nose pointed south.
   const plane = fixture(rocket.x - 24, rocket.y + 8, '#f0c36b');
   const bodyRings = [
@@ -256,6 +268,75 @@ export function makeRocketAirport(rocket) {
   plane.add([-.72, -2.35, .95], [.72, -2.35, .95]);
   plane.add([0, -2.35, .23], [0, -2.35, 1.67]);
   fixtures.push(plane);
+
+  // A second biplane rests on the southern side runway, facing north.
+  const secondPlane = fixture(southRunwayX, southRunwayY, '#ea8f68');
+  for (const [y, w, h] of bodyRings) {
+    secondPlane.add([-w, y, h], [w, y, h]);
+    secondPlane.add([-w, y, h], [-w * .8, y, h + .13]);
+    secondPlane.add([w, y, h], [w * .8, y, h + .13]);
+  }
+  for (let i = 0; i < bodyRings.length - 1; i++) {
+    const [ay, aw, ah] = bodyRings[i], [by, bw, bh] = bodyRings[i + 1];
+    secondPlane.add([-aw, ay, ah], [-bw, by, bh]);
+    secondPlane.add([aw, ay, ah], [bw, by, bh]);
+    secondPlane.add([-aw * .8, ay, ah + .13], [-bw * .8, by, bh + .13]);
+    secondPlane.add([aw * .8, ay, ah + .13], [bw * .8, by, bh + .13]);
+  }
+  secondPlane.add([-3.5, -.45, 1.42], [3.5, -.45, 1.42], [3.15, .38, 1.42], [-3.15, .38, 1.42], [-3.5, -.45, 1.42]);
+  secondPlane.add([-3.05, .05, .72], [3.05, .05, .72], [2.75, .72, .72], [-2.75, .72, .72], [-3.05, .05, .72]);
+  for (const side of [-1, 1]) {
+    secondPlane.add([side * .28, -.35, 1.36], [side * 2.65, .1, .76]);
+    secondPlane.add([side * 2.65, -.35, 1.36], [side * .28, .1, .76]);
+    secondPlane.add([side * .22, -.65, .83], [side * .62, -.55, .22]);
+    const wheel = Array.from({ length: 9 }, (_, i) => {
+      const a = i * Math.PI * 2 / 8;
+      return [side * .62 + Math.cos(a) * .22, -.55, .22 + Math.sin(a) * .22];
+    });
+    secondPlane.add(...wheel);
+  }
+  secondPlane.add([-1.25, 1.55, 1], [1.25, 1.55, 1], [1.05, 1.95, 1], [-1.05, 1.95, 1], [-1.25, 1.55, 1]);
+  secondPlane.add([0, 1.5, .98], [0, 2.02, 1.65], [0, 2.02, .98]);
+  secondPlane.add([-.72, -2.35, .95], [.72, -2.35, .95]);
+  secondPlane.add([0, -2.35, .23], [0, -2.35, 1.67]);
+  fixtures.push(secondPlane);
+
+  // A hot air balloon rises south of the main rocket runway.
+  const balloonX = rocket.x + 1;
+  const balloonY = rocket.y + 34;
+  const balloon = fixture(balloonX, balloonY, '#f2a45e');
+  const envelopeRings = [
+    { z: 3.1, r: .35 }, { z: 3.65, r: 1.25 }, { z: 4.55, r: 1.8 },
+    { z: 5.55, r: 1.72 }, { z: 6.35, r: 1.25 }, { z: 6.8, r: .45 }
+  ];
+  for (const { z: ringZ, r } of envelopeRings) {
+    const ring = Array.from({ length: 13 }, (_, i) => {
+      const angle = i * Math.PI * 2 / 12;
+      return [Math.cos(angle) * r, Math.sin(angle) * r, ringZ];
+    });
+    balloon.add(...ring);
+  }
+  for (let i = 0; i < envelopeRings.length - 1; i++) {
+    const lower = envelopeRings[i], upper = envelopeRings[i + 1];
+    for (let j = 0; j < 12; j++) {
+      const angle = j * Math.PI / 6;
+      balloon.add([Math.cos(angle) * lower.r, Math.sin(angle) * lower.r, lower.z],
+        [Math.cos(angle) * upper.r, Math.sin(angle) * upper.r, upper.z]);
+    }
+  }
+  // Alternating meridians add colorful balloon panels in the wireframe.
+  const balloonPanels = fixture(balloonX, balloonY, '#f26e64');
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3;
+    balloonPanels.add(...envelopeRings.map(({ z: ringZ, r }) => [Math.cos(angle) * r, Math.sin(angle) * r, ringZ]));
+  }
+  fixtures.push(balloon, balloonPanels);
+  const basket = fixture(balloonX, balloonY, '#d7bd82');
+  basket.add([-.48, -.4, 1.35], [.48, -.4, 1.35], [.48, .4, 1.35], [-.48, .4, 1.35], [-.48, -.4, 1.35]);
+  basket.add([-.48, -.4, .55], [.48, -.4, .55], [.48, .4, .55], [-.48, .4, .55], [-.48, -.4, .55]);
+  for (const x of [-.48, .48]) for (const y of [-.4, .4]) basket.add([x, y, .55], [x, y, 1.35]);
+  for (const x of [-.38, .38]) for (const y of [-.3, .3]) basket.add([x, y, 1.35], [x * 1.3, y * 1.3, 3.15]);
+  fixtures.push(basket);
 
   // Biggles in a flight cap and goggles, standing beside his biplane.
   const pilot = fixture(rocket.x - 18.5, rocket.y + 10, '#d9c59d');

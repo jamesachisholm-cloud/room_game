@@ -11,6 +11,9 @@ export { CELL_FT, SIZE } from './world-constants.js?v=20261117';
 export { parsePlan } from './map-plan.js?v=20261108';
 
 const PAD = 12;
+// Keep the generated exterior open far enough to include the airport grounds
+// around Building F, which extend well beyond the building itself.
+const WORLD_PADDING = 52;
 const ROOM_LENGTHS = 10;
 // Walking speed is about 3.1 cells per second, so 950 cells is roughly five minutes of walking.
 const FAR_DISTANCE = 950;
@@ -46,7 +49,7 @@ export async function createWorld() {
   placed.F.x = placed.B.x + placed.B.w + FAR_DISTANCE;
   const buildings = [placed.A, placed.B, placed.C, placed.D, placed.E, placed.F];
   const roomCountByBuilding = new Map(buildings.map(building => [building.name, roomIdsIn(building.grid).length]));
-  const worldMap = buildWorldMap(plan, buildings, PAD);
+  const worldMap = buildWorldMap(plan, buildings, WORLD_PADDING);
   const { width, height, map, doors, paths, corridors, magicDoors, magicDoorIds, interiorWallEdges, interiorDoorEdges, interiorDoorIds } = worldMap;
   const verticalWallEdges = new Uint8Array((width + 1) * height);
   const horizontalWallEdges = new Uint8Array(width * (height + 1));
